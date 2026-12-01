@@ -1,0 +1,341 @@
+/* ==========================================================================
+   NATURE… -- three layers
+     z 0 · .section.hero      background (fixed, slow zoom)
+     z 1 · .deck > .stack     the pages, each sliding up over the last
+     z 3 · .image-container   foreground (fixed, zooms in)
+     z 2 · .wrapper > .intro  the entry text (pinned by gsap)
+   ========================================================================== */
+
+/* ---------- local fonts ---------- */
+@font-face {
+  font-family: "Chillax";
+  src: url("../fonts/Chillax-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chillax";
+  src: url("../fonts/Chillax-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chillax";
+  src: url("../fonts/Chillax-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Telma";
+  src: url("../fonts/Telma-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dancing Script";
+  src: url("../fonts/DancingScript-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dancing Script";
+  src: url("../fonts/DancingScript-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Panchang";
+  src: url("../fonts/Panchang-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   PALETTE
+   ========================================================================== */
+:root {
+  --f-ui: "Chillax", system-ui, sans-serif;
+  --f-fancy: "Telma", cursive;
+  --f-superfancy: "Dancing Script", cursive;
+  --f-big: "Panchang", system-ui, sans-serif;
+
+  --r-md: 20px;
+  --p-md: 12px;
+
+  --ink-0: #05070a;
+  --ink-1: #0b1116;
+  --ink-2: #16202a;
+
+  --cream: #f1ede4;
+  --cream-dim: rgba(241, 237, 228, .72);
+  --cream-faint: rgba(241, 237, 228, .45);
+
+  --amber: 255, 219, 18;
+  --glacier: #8fb3c9;
+  --hair: rgba(241, 237, 228, .14);
+
+  /* ▸ how much scroll before the whole intro is fully visible */
+  --intro-reveal: 32vh;
+
+  /* ▸ how far the foreground has zoomed by the end of the page.
+       Bigger = it zooms in faster as you scroll. (3.6 = original, 6 = snappy) */
+  --fg-zoom-end: 11;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--ink-0);
+  color: var(--cream);
+  font-weight: 400;
+  font-style: normal;
+  font-family: var(--f-ui);
+  font-size: 34px;
+}
+
+/* ==========================================================================
+   LAYER 0 -- BACKGROUND
+   ========================================================================== */
+.section.hero {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* 3200px-wide copy of imgs/main.jpg (the original is 6960×4640 -- far more
+     pixels than a screen can show, and it zooms every scroll frame) */
+  background-image: url(../imgs/main-hero.webp);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform-origin: center center;
+  /* NOTE: no will-change here -- keeping the layer permanently promoted made
+     the browser re-rasterise it while GSAP zoomed, which caused 60-90ms
+     hitches. Without it the same zoom stays smooth. */
+}
+
+/* a scrim so the entry text and the page gaps stay readable */
+.section.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 10, .35) 0%, rgba(5, 7, 10, .15) 40%, rgba(5, 7, 10, .7) 100%);
+}
+
+/* ==========================================================================
+   ENTRY + ENDLESS ZOOM
+   The foreground zooms in during the entry, then keeps creeping further in as
+   you scroll -- it never comes back out (only scrolling up reverses it), so the
+   tree frame slides off the edges and stays out of the content's way. Opacity
+   is left alone on purpose: the layer stays fully there.
+   ========================================================================== */
+@supports (animation-timeline: scroll()) {
+  .image-container img {
+    /* two animations on different properties so they compose:
+       depth = the 3D push of the entry, scale = the endless creep */
+    animation: fg-depth linear both, fg-scale linear both;
+    animation-timeline: scroll(root block), scroll(root block);
+    animation-range: 0 150vh, 0 100%;
+  }
+
+  .section.hero {
+    animation: bg-zoom linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 150vh;
+  }
+}
+
+@keyframes fg-depth {
+  from { translate: 0 0 0px; }
+  to   { translate: 0 0 250px; }
+}
+
+@keyframes fg-scale {
+  from { scale: 1; }
+  to   { scale: var(--fg-zoom-end, 6); }
+}
+
+@keyframes bg-zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.2); }
+}
+
+/* ==========================================================================
+   LAYER 2 -- ENTRY
+   ========================================================================== */
+.wrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100vh;
+}
+
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+
+  /* the whole intro fades up as you start scrolling */
+  opacity: 0;
+  animation: intro-in linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 0 var(--intro-reveal);
+}
+
+@keyframes intro-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .intro { opacity: 1; animation: none; }
+}
+
+.intro p {
+  font-size: 60px;
+  font-family: var(--f-superfancy);
+  font-weight: bolder;
+  color: var(--cream);
+}
+
+.blur {
+  color: var(--cream);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  padding: var(--p-md);
+  text-align: center;
+  align-items: center;
+  box-shadow: 0 40px 90px -60px rgba(0, 0, 0, .95);
+  max-inline-size: min(820px, 88vw);
+}
+.blur::before{
+   content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: inherit; 
+}
+.small {
+  font-size: 12px !important;
+  font-family: var(--f-ui) !important;
+  letter-spacing: .04em;
+  line-height: 1.7;
+  color: var(--cream-dim);
+  max-inline-size: 58ch;
+  margin: 10px auto 0;
+}
+
+/* ==========================================================================
+   LAYER 1 -- THE PAGES
+   Each .stack is as tall as its scene; the .page inside is sticky, so the
+   scene scrolls while the page is held. A page's own scroll position (JS)
+   brings it up from below, over the page before it.
+   ========================================================================== */
+.deck {
+  position: relative;
+  z-index: 1;
+}
+
+/* the stack only exists to give the page scroll room */
+.stack {
+  position: relative;
+  height: 100vh;      /* grown by JS to the scene's height */
+  pointer-events: none;
+}
+
+/* pages are fixed layers: an incoming page slides UP over the pinned one,
+   which stays underneath (z-index comes from the markup) */
+.page {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  overflow: clip;
+  background: var(--ink-0);
+  border-radius: 26px;
+  /* no box-shadow: a full-screen shadow has to be re-rasterised every frame
+     while the page slides, which is expensive on integrated GPUs */
+  border: 1px solid rgba(0, 0, 0, .55);
+  transform: translate3d(0, 100vh, 0);
+}
+
+.page iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: var(--ink-0);
+}
+
+/* corner label */
+.tick {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  z-index: 3;
+  font-size: 9.5px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--cream-faint);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .85);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   LAYER 3 -- FOREGROUND
+   ========================================================================== */
+.image-container {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  perspective: 500px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  position: relative;
+  z-index: 1;
+  transform-origin: center center;
+  /* no will-change: see the note on .section.hero above */
+}
+
+/* ==========================================================================
+   SMALL SCREENS
+   ========================================================================== */
+@media (max-width: 720px) {
+  body { font-size: 20px; }
+  .intro p { font-size: 40px; }
+  .page { border-radius: 18px; }
+  .tick { left: 14px; bottom: 12px; font-size: 8.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { opacity: 1; animation: none; }
+}

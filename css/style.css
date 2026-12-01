@@ -1,0 +1,413 @@
+/* ==========================================================================
+   ANTARCTICA -- page structure
+   Tokens come from token.css (--f-ui, --f-big, --f-superfancy, --p-md, --r-md)
+   ========================================================================== */
+
+:root {
+    /* banner accent, kept as raw rgb so it can be used with alpha */
+    --yellow: 255, 219, 18;
+
+    --ink: #eef4f8;
+    --ink-dim: rgba(238, 244, 248, .72);
+
+    /* ▸ SWAP LATER: the parallax background. Any of the imgs/many/*.jpg work. */
+    --parallax-img: url("../imgs/33.jpg");
+
+    --gutter: clamp(20px, 5vw, 64px);
+}
+
+* { box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden; /* on the root so body never becomes a second scroller */
+}
+
+body {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    font-family: var(--f-ui);
+    background: #070b10;
+    -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* page backdrop: blurred photo, then a scrim so the type stays readable */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../imgs/21.jpg");
+    background-size: cover;
+    background-position: center;
+    filter: blur(1px) contrast(1.15) saturate(.9);
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    /* light at the top so the frosted headline has a bright backdrop to blur,
+       darker further down so the reading sections stay legible */
+    background: linear-gradient(180deg, rgba(5, 9, 13, .08) 0%, rgba(5, 9, 13, .58) 42%, rgba(5, 9, 13, .9) 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* ---------- shared reveal motion (pure CSS, no JS) ---------- */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(38px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-out {
+    from { opacity: 1; visibility: visible; }
+    99%  { opacity: 0.02; visibility: visible; }
+    to   { opacity: 0; transform: translateY(-56px); visibility: hidden; }
+}
+
+/* ---------- decorative side lettering (the "White Silence" ghosts) ---------- */
+.ghost {
+    position: fixed;
+    top: 50%;
+    font-family: var(--f-superfancy);
+    font-size: clamp(48px, 7vw, 110px);
+    line-height: .95;
+    color: rgba(238, 244, 248, .1);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    white-space: nowrap;
+}
+
+.ghost--left {
+    left: 0;
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.ghost--right {
+    right: 0;
+    transform: translateY(-50%);
+}
+
+/* ==========================================================================
+   00 · HERO
+   ========================================================================== */
+.hero {
+    position: relative;
+    z-index: 1;
+    min-block-size: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 4vh, 44px);
+    padding: var(--gutter);
+    text-align: center;
+}
+
+.big {
+    margin: 0;
+    font-family: var(--f-big);
+    font-size: clamp(40px, 11.5vw, 190px);
+    font-weight: 300;
+    line-height: .88;
+    letter-spacing: -.02em;
+
+    /* frosted-glass letters over the photo (aesthetic -- kept) */
+    -webkit-mask: linear-gradient(#000 0 0) text;
+    mask: linear-gradient(#000 0 0) text;
+    -webkit-backdrop-filter: blur(18px) brightness(1.5) saturate(1.15);
+    backdrop-filter: blur(18px) brightness(1.5) saturate(1.15);
+    color: rgba(255, 255, 255, .16);
+}
+
+/* the headline fades away as soon as you start scrolling -- only where
+   scroll-driven animations exist, so it can never get stuck invisible */
+@supports (animation-timeline: scroll()) {
+    .big {
+        animation: hero-out linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 42vh;
+        will-change: opacity, transform;
+    }
+}
+
+/* ---------- banner: glassy yellow marquee strip ---------- */
+.banner {
+    position: relative;
+    inline-size: min(1100px, 100%);
+    padding-block: 9px;
+    border: 1px solid rgba(var(--yellow), .38);
+    border-radius: 999px;
+    background: rgba(var(--yellow), .12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    color: rgb(var(--yellow));
+    overflow: hidden;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 10px 40px -18px rgba(var(--yellow), .35);
+}
+
+.banner-track {
+    display: flex;
+    gap: 2.4rem;
+    inline-size: max-content;
+    font-size: clamp(10px, .9vw, 13px);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: banner-scroll 22s linear infinite;
+}
+
+.banner-track span { display: inline-flex; align-items: center; gap: 2.4rem; }
+
+@keyframes banner-scroll {
+    to { transform: translateX(-50%); }
+}
+
+.hero-hint {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   01 · ALBUM -- polaroid cards
+   ========================================================================== */
+.album {
+    position: relative;
+    z-index: 1;
+    padding: 14vh var(--gutter) 18vh;
+}
+
+.kicker {
+    margin: 0 0 14px;
+    font-size: 11px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: rgb(var(--yellow));
+}
+
+.album-head {
+    max-inline-size: 1100px;
+    margin: 0 auto 56px;
+}
+
+.album-title {
+    margin: 0;
+    font-family: var(--f-big);
+    font-size: clamp(26px, 4vw, 52px);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: clamp(42px, 5vw, 44px);
+    max-inline-size: 1100px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+/* the album card: warm paper, hard edge, a little rotation */
+.card {
+    margin: 0;
+    width: 300px;
+    padding: 12px 12px 14px;
+    background: transparent;
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 26px 50px -22px rgba(0, 0, 0, .75), 0 3px 10px rgba(0, 0, 0, .35);
+    transform: rotate(var(--rot, 0deg));
+    transition: all 0.25s ease-in-out !important;
+}
+
+.card:hover {
+    transform: rotate(calc(var(--rot)*4)) translateY(-8px) scale(1.5) !important; 
+    z-index: 2;
+    box-shadow: 0 36px 70px -26px rgba(0, 0, 0, .85), 0 6px 16px rgba(0, 0, 0, .4);
+}
+
+.card img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.card figcaption {
+    margin-block-start: 10px;
+    font-size: 9.5px;
+    line-height: 1.55;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: white;
+}
+
+/* ==========================================================================
+   02–04 · CHAPTERS
+   ========================================================================== */
+.chapter {
+    position: relative;
+    z-index: 1;
+    max-inline-size: min(1100px, 100%);
+    margin: 0 auto;
+    padding: 14vh var(--gutter);
+}
+
+.chapter-title {
+    margin: 0 0 22px;
+    font-family: var(--f-big);
+    font-size: clamp(28px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+.chapter-body {
+    margin: 0 0 18px;
+    max-inline-size: 62ch;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.75;
+    color: var(--ink-dim);
+}
+
+.chapter-body strong {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.chapter--right { text-align: right; }
+.chapter--right .chapter-body { margin-inline-start: auto; }
+
+.chapter--center {
+    text-align: center;
+    max-inline-size: min(820px, 100%);
+}
+.chapter--center .chapter-body { margin-inline: auto; }
+
+/* ==========================================================================
+   05 · PARALLAX
+   ========================================================================== */
+.parallax {
+    /* ▸ the background comes from --parallax-img in :root */
+    min-block-size: clamp(360px, 78vh, 760px);
+    background-image: var(--parallax-img);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: var(--gutter);
+    /* NOTE: no `isolation: isolate` here -- a stacking context on this element
+       makes Chrome drop background-attachment: fixed, which killed the effect */
+}
+
+.parallax::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 9, 13, .45);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.parallax p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    max-inline-size: 22ch;
+    font-family: var(--f-superfancy);
+    font-size: clamp(28px, 4.4vw, 64px);
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 18px 60px rgba(0, 0, 0, .7);
+}
+
+/* ==========================================================================
+   06 · FOOTER
+   ========================================================================== */
+.footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 8vh var(--gutter) 6vh;
+    border-block-start: 1px solid rgba(238, 244, 248, .16);
+    font-size: 10.5px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+}
+
+/* hidden when the page is embedded in index.html's iframe */
+html.is-framed .footer {
+    display: none;
+}
+
+/* ==========================================================================
+   EMBEDDED IN index.html -- the parent drives the scroll, so hide our scrollbar
+   ========================================================================== */
+html.is-framed {
+    scrollbar-width: none;
+}
+
+html.is-framed::-webkit-scrollbar {
+    display: none;
+}
+
+/* ==========================================================================
+   REVEALS (CSS scroll-driven only; without support everything is just visible)
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .chapter > *,
+        .album-head > *
+         {
+            animation: rise linear both;
+            animation-timeline: view();
+            animation-range: entry 6% cover 34%;
+        }
+
+        /* stagger the album cards a touch */
+        .card:nth-child(2) { animation-range: entry 12% cover 40%; }
+        .card:nth-child(3) { animation-range: entry 18% cover 46%; }
+        .card:nth-child(4) { animation-range: entry 24% cover 52%; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banner-track { animation: none; }
+    .big { animation: none; opacity: 1; }
+}
+
+/* ==========================================================================
+   SMALL SCREENS
+   ========================================================================== */
+@media (max-width: 720px) {
+    .ghost { display: none; }
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card { padding: 8px 8px 10px; }
+    .chapter--right { text-align: left; }
+    .chapter--right .chapter-body { margin-inline: 0 auto; }
+    .footer { flex-direction: column; align-items: flex-start; }
+}
