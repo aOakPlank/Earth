@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth</title>
+    <meta name="description" content="Beyond the map, into the wild -- the whole atlas in one document, no iframes.">
+    <link rel="icon" href="imgs/earth.png">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/token.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* ============================================================
+           STANDALONE OVERRIDES
+           The six location pages were written as separate documents; here
+           they are sections of one page, so each gets a local scope.
+           Images are written out per section instead of through CSS
+           variables: a url() inside a custom property resolves against the
+           stylesheet that *uses* it (css/style.css), which doubled the path.
+           ============================================================ */
+
+        body::before { display: none !important; }
+
+        .loc {
+            position: relative;
+            z-index: 1;
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            background-color: #05070a;
+        }
+
+        .loc::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(5, 7, 10, .05) 0%, rgba(5, 7, 10, .55) 45%, rgba(5, 7, 10, .9) 100%);
+        }
+
+        .loc > * { position: relative; z-index: 1; }
+
+        .loc .ghost {
+            position: absolute;
+            top: 50%;
+        }
+
+        @supports (animation-timeline: view()) {
+            @media (prefers-reduced-motion: no-preference) {
+                .loc .big {
+                    animation: loc-hero-out linear both;
+                    animation-timeline: view();
+                    animation-range: exit 0% exit 90%;
+                }
+            }
+        }
+
+        @keyframes loc-hero-out {
+            from { opacity: 1; transform: none; }
+            to   { opacity: 0; transform: translateY(-56px); }
+        }
+
+        /* ---- imagery per location ---- */
+        .loc[data-loc="antarctica"] { background-image: url("imgs/21.jpg"); }
+        .loc[data-loc="antarctica"] .parallax { background-image: url("imgs/a3.jpg"); }
+        .loc[data-loc="desert"] { background-image: url("imgs/26.jpg"); }
+        .loc[data-loc="desert"] .parallax { background-image: url("imgs/15.jpg"); }
+        .loc[data-loc="forest"] { background-image: url("imgs/17.jpg"); }
+        .loc[data-loc="forest"] .parallax { background-image: url("imgs/24.jpg"); }
+        .loc[data-loc="northern-lights"] { background-image: url("imgs/29.jpg"); }
+        .loc[data-loc="northern-lights"] .parallax { background-image: url("imgs/35.jpg"); }
+        .loc[data-loc="mountains"] { background-image: url("imgs/48.jpg"); }
+        .loc[data-loc="mountains"] .parallax { background-image: url("imgs/50.jpg"); }
+        .loc[data-loc="flora"] { background-image: url("imgs/27.jpg"); }
+        .loc[data-loc="flora"] .parallax { background-image: url("imgs/43.jpg"); }
+
+        /* ---- the closing section ---- */
+        .loc[data-loc="end"] {
+            background: radial-gradient(ellipse 70% 60% at 50% 40%, #121b24 0%, #070a0e 55%, #04060a 100%);
+            min-block-size: 100svh;
+            display: grid;
+            place-items: center;
+            padding: 12vh 24px;
+        }
+
+        .loc[data-loc="end"] .end {
+            position: relative;
+            inset: auto;
+            opacity: 1;
+            animation: none;
+            display: block;
+        }
+
+        .loc[data-loc="end"] .end-card {
+            margin: 0 auto;
+            max-inline-size: 720px;
+            padding: clamp(24px, 4vw, 52px) clamp(22px, 4vw, 56px);
+            border: 1px solid rgba(241, 237, 228, .16);
+            border-radius: 26px;
+            background: rgba(6, 9, 12, .5);
+            -webkit-backdrop-filter: blur(14px) saturate(1.15);
+            backdrop-filter: blur(14px) saturate(1.15);
+            text-align: center;
+        }
+
+        .loc[data-loc="end"] .end-kicker {
+            margin: 0 0 16px;
+            font-family: "Chillax", system-ui, sans-serif;
+            font-size: 10px;
+            letter-spacing: .4em;
+            text-transform: uppercase;
+            color: rgba(255, 219, 18, .9);
+        }
+
+        .loc[data-loc="end"] .end-title {
+            margin: 0;
+            font-family: "Dancing Script", cursive;
+            font-weight: 700;
+            font-size: clamp(3rem, 9vw, 7rem);
+            line-height: .95;
+            color: #f1ede4;
+        }
+
+        .loc[data-loc="end"] .end-rule {
+            inline-size: 64px;
+            block-size: 1px;
+            margin: 22px auto;
+            background: rgba(241, 237, 228, .3);
+            border: 0;
+        }
+
+        .loc[data-loc="end"] .end-sub {
+            margin: 0 auto 18px;
+            max-inline-size: 46ch;
+            font-family: "Chillax", system-ui, sans-serif;
+            font-size: clamp(12px, 1.05vw, 15px);
+            line-height: 1.75;
+            color: rgba(241, 237, 228, .72);
+        }
+
+        .loc[data-loc="end"] .end-foot {
+            margin: 18px 0 0;
+            font-family: "Chillax", system-ui, sans-serif;
+            font-size: 9.5px;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            color: rgba(241, 237, 228, .4);
+        }
+    </style>
+</head>
+<body>
+
+<section class="section hero" aria-hidden="true"></section>
+
+<div class="wrapper">
+    <div class="intro">
+        <div class="blur">
+            <p>Beyond the Map, Into the Wild.</p>
+            <p class="small">Scroll down to leave the noise behind, and see the wonders you’re meant to find. From frozen peaks to burning sand, take a journey across the land.</p>
+        </div>
+    </div>
+</div>
+
+<main class="flat-deck">
+
+<section class="loc" id="loc-antarctica" data-loc="antarctica" aria-label="Antarctica">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">The White Silence</div>
+<div class="ghost ghost--right" aria-hidden="true">The White Silence</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Antarctica</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : frost bite ❄</span><span>Warning : frost bite ❄</span>
+            <span>Warning : frost bite ❄</span><span>Warning : frost bite ❄</span>
+            <span>Warning : frost bite ❄</span><span>Warning : frost bite ❄</span>
+            <span>Warning : frost bite ❄</span><span>Warning : frost bite ❄</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll to break the ice ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from the quietest place on Earth.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/a1.jpg" alt="Ice and water in pale blue light">
+            <figcaption>fig. 01 -- light arrives here like an apology</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/a2.jpg" alt="A frozen antarctic horizon">
+            <figcaption>fig. 02 -- the horizon, unbroken for a thousand kilometres</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/a5.jpg" alt="Blue glacial ice">
+            <figcaption>fig. 03 -- blue is the oldest colour down here</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/a4.jpg" alt="Snow and stone in antarctic weather">
+            <figcaption>fig. 04 -- stone that never learned to be warm</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">A kingdom carved of ancient ice,<br>untouched by time.</h2>
+    <p class="chapter-body">Holding nearly <strong>seventy percent of the world's fresh water</strong> in sheets of ice miles thick, this is the coldest, driest, and windiest continent on Earth. Nothing here is built for company.</p>
+    <p class="chapter-body">It remains a pristine, frozen time capsule where nature rules entirely undisturbed -- where howling winds and glaciers meet, and the world's last frontier sits at your feet.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Antarctic landscape">
+    <p>Somebody lives here.<br>These guys, and more. 💖</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the cold</p>
+    <h2 class="chapter-title">Cold is a kind<br>of clarity.</h2>
+    <p class="chapter-body">Where frost bites sharp and winds run clean, the sharpest world you’ve ever seen. No haze, no noise, no summer blur--just frozen light, intact and pure.</p>
+    <p class="chapter-body">People call it emptiness. The ice calls it <strong>room</strong>. hmm maybe ice doesn't call it that, well it's just a philosophical line anyways.</p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">It will outlast us.<br>That is the point.</h2>
+    <p class="chapter-body">The ice records everything and replies to nothing: four hundred thousand years of atmosphere, stacked and readable, waiting to be asked. The most honest archive on the planet is the one that does not know we are reading it.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Antarctica -- the white silence</span>
+    <span>expedition 01 · 90.0000° S</span>
+    <span>keep this place remote</span>
+</footer>
+</section>
+<section class="loc" id="loc-desert" data-loc="desert" aria-label="Desert">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">Dry Country</div>
+<div class="ghost ghost--right" aria-hidden="true">Dry Country</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Desert</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : heat stroke ✷</span><span>Warning : heat stroke ✷</span>
+            <span>Warning : heat stroke ✷</span><span>Warning : heat stroke ✷</span>
+            <span>Warning : heat stroke ✷</span><span>Warning : heat stroke ✷</span>
+            <span>Warning : heat stroke ✷</span><span>Warning : heat stroke ✷</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll into the heat ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from a country made of absence.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/13.jpg" alt="Pale sand dunes under a wide sky">
+            <figcaption>fig. 01 -- sand remembers every wind that crossed it</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/36.jpg" alt="Dunes running toward distant ridges">
+            <figcaption>fig. 02 -- the horizon is a rumour, not a line</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/40.jpg" alt="Dry grass at the edge of a dune field">
+            <figcaption>fig. 03 -- grass that gambles everything on rain</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/46.jpg" alt="Desert scrub under a hard blue sky">
+            <figcaption>fig. 04 -- scrub, and the patience to wait it out</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">A place that receives more<br>than it can ever hold.</h2>
+    <p class="chapter-body">A desert is simply somewhere that gets less than <strong>two hundred and fifty millimetres of rain a year</strong> -- everything else is improvisation. Stone arches, singing dunes, cactus ribs that swell like accordions: all of it is water's absence, given architecture.</p>
+    <p class="chapter-body">There is no humidity to soften the light, so the sun's exit is unopposed: forty degrees by afternoon, near freezing by dawn. The desert does not have weather so much as mood swings.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Desert landscape">
+    <p>Nothing grows here.<br>Everything survives.</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the heat</p>
+    <h2 class="chapter-title">Heat is a kind<br>of honesty.</h2>
+    <p class="chapter-body">By noon the shadows have given up and the horizon trembles like something read through water. Sound carries strangely: a truck two valleys over sounds like it is idling behind you.</p>
+    <p class="chapter-body">People call it empty. The sand calls it <strong>space</strong>.</p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">It was here first.<br>It will be here last.</h2>
+    <p class="chapter-body">Drylands cover roughly two fifths of the land surface, and the border of the arid is the slowest-moving frontier on the planet -- it advances and retreats on twenty-thousand-year timers set by the tilt of the Earth. The desert is not a place that ended; it is a place that is still deciding.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Desert -- a country of absence</span>
+    <span>expedition 02 · 23.4000° N</span>
+    <span>carry more water than you think</span>
+</footer>
+</section>
+<section class="loc" id="loc-forest" data-loc="forest" aria-label="Forest">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">Green Cathedral</div>
+<div class="ghost ghost--right" aria-hidden="true">Green Cathedral</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Forest</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : thin trail ❋</span><span>Warning : thin trail ❋</span>
+            <span>Warning : thin trail ❋</span><span>Warning : thin trail ❋</span>
+            <span>Warning : thin trail ❋</span><span>Warning : thin trail ❋</span>
+            <span>Warning : thin trail ❋</span><span>Warning : thin trail ❋</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll into the green ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from the loudest quiet thing alive.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/2.jpg" alt="Mountain slope covered in dense forest">
+            <figcaption>fig. 01 -- the canopy keeps its own weather</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/23.jpg" alt="Mist lying over forested hills">
+            <figcaption>fig. 02 -- mist is the forest exhaling</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/34.jpg" alt="Pines opening onto distant hills">
+            <figcaption>fig. 03 -- every trail here is borrowed, not built</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/10.jpg" alt="Green valley stretching to the horizon">
+            <figcaption>fig. 04 -- green, all the way to the ridge</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">A cathedral that<br>built itself.</h2>
+    <p class="chapter-body">Most of what a forest does happens underground, out of sight: fungal threads trade sugar for minerals across a network wider than the trees are tall. The standing trunks are only the part that got ambitious.</p>
+    <p class="chapter-body">Above the leaves the air is a queue for sunlight -- <strong>barely a tenth</strong> of it reaches the floor. Everything green down there is winning an argument about shade.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Forest landscape">
+    <p>Listen.<br>Everything here is talking.</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the shade</p>
+    <h2 class="chapter-title">Shade is<br>the whole design.</h2>
+    <p class="chapter-body">A tree does not grow toward the sky out of ambition; it grows because the ones that did not are no longer in the record. Every branch is a decision about light made decades ago and still being paid for.</p>
+    <p class="chapter-body">Walk quietly and you can hear the accounting: <strong>drip, creak, and something small moving</strong>.</p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">It was a forest before<br>it was a map.</h2>
+    <p class="chapter-body">Forests hold roughly as much carbon as the atmosphere does, and they move -- slowly -- in response to temperature and rain. The line on the map that says forest is not a border; it is a snapshot of a thing that has been leaving and arriving for ten thousand years.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Forest -- the shared canopy</span>
+    <span>expedition 03 · 48.1000° N</span>
+    <span>leave the trail as you found it</span>
+</footer>
+</section>
+<section class="loc" id="loc-northern-lights" data-loc="northern-lights" aria-label="Northern Lights">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">The Moving Sky</div>
+<div class="ghost ghost--right" aria-hidden="true">The Moving Sky</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Northern Lights</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : sky on fire ✶</span><span>Warning : sky on fire ✶</span>
+            <span>Warning : sky on fire ✶</span><span>Warning : sky on fire ✶</span>
+            <span>Warning : sky on fire ✶</span><span>Warning : sky on fire ✶</span>
+            <span>Warning : sky on fire ✶</span><span>Warning : sky on fire ✶</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll north ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from the night the sky moved.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/1.jpg" alt="Green northern lights over dark rock">
+            <figcaption>fig. 01 -- green, arriving like weather</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/5.jpg" alt="Northern lights curtains over a dark shore">
+            <figcaption>fig. 02 -- the colour is oxygen, borrowed</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/42.jpg" alt="Northern lights above a snowbound camp">
+            <figcaption>fig. 03 -- some people sleep through this</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/20.jpg" alt="Northern lights over an empty night road">
+            <figcaption>fig. 04 -- the road nobody wanted to leave</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">A curtain with<br>no window behind it.</h2>
+    <p class="chapter-body">The solar wind is a stream of charged particles that left the sun days ago and never stopped. When it meets the magnetosphere, some of it is funnelled toward the poles and <strong>collides with oxygen and nitrogen</strong> a hundred kilometres up.</p>
+    <p class="chapter-body">Green is oxygen at low altitude, red is oxygen much higher, violet is nitrogen. Nobody is painting it. It is chemistry with the lights left on.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Northern Lights landscape">
+    <p>No one is dancing.<br>It only looks like it.</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the dark</p>
+    <h2 class="chapter-title">The dark is<br>the price of the view.</h2>
+    <p class="chapter-body">Above the Arctic Circle the sun can stay down for weeks, and the sky spends that time as the only bright thing in the landscape. People who live there talk about the light the way other people talk about weather.</p>
+    <p class="chapter-body">Stay out long enough and the lights stop being an event. <strong>It becomes the ceiling.</strong></p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">It happens every night.<br>Almost nobody looks.</h2>
+    <p class="chapter-body">A ring of light circles each magnetic pole permanently -- it is always lit somewhere, whether or not there is anyone standing in a field at two in the morning to see it. The sky has never needed an audience.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Northern Lights -- the moving sky</span>
+    <span>expedition 04 · 69.6000° N</span>
+    <span>look up, then stay warm</span>
+</footer>
+</section>
+<section class="loc" id="loc-mountains" data-loc="mountains" aria-label="Mountains">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">High Quiet</div>
+<div class="ghost ghost--right" aria-hidden="true">High Quiet</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Mountains</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : thin air ▲</span><span>Warning : thin air ▲</span>
+            <span>Warning : thin air ▲</span><span>Warning : thin air ▲</span>
+            <span>Warning : thin air ▲</span><span>Warning : thin air ▲</span>
+            <span>Warning : thin air ▲</span><span>Warning : thin air ▲</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll upward ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from where the air runs out.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/6.jpg" alt="Snowy mountain slope rising into cloud">
+            <figcaption>fig. 01 -- the first thing the wind touches</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/32.jpg" alt="Snow-covered summit at dusk">
+            <figcaption>fig. 02 -- a summit is a long argument, briefly won</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/39.jpg" alt="A peak half-hidden in mist">
+            <figcaption>fig. 03 -- cloud does not hide it, it frames it</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/49.jpg" alt="Dark rock face under heavy sky">
+            <figcaption>fig. 04 -- stone that never learned to be warm</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">Mountains are<br>made of subtraction.</h2>
+    <p class="chapter-body">Every range is a record of what has been taken away. Ice splits the rock, water carries it off, and the shape left behind is the shape that happened to survive the argument -- <strong>a summit is the remainder</strong>.</p>
+    <p class="chapter-body">They are still being unmade, at about the rate your fingernails grow. The view is not a finished object; it is a slow frame from a process that will never end.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Mountains landscape">
+    <p>Higher up, the world gets quieter<br>and considerably more honest.</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the climb</p>
+    <h2 class="chapter-title">The summit is not the point.<br>The turnaround is.</h2>
+    <p class="chapter-body">Almost every serious decision on a mountain is about when to stop: daylight, weather, how the group is moving. The top is optional. Getting down is not.</p>
+    <p class="chapter-body">The high quiet is not peaceful, it is <strong>indifferent</strong> -- and that is the most useful thing it teaches.</p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">Old, slow,<br>and still moving.</h2>
+    <p class="chapter-body">The rock under the highest summits is often marine sediment: seafloor that was lifted kilometres into the air. Standing on a peak, you are standing on the bottom of an ocean that had the manners to wait.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Mountains -- the high quiet</span>
+    <span>expedition 05 · 31.1000° N</span>
+    <span>respect the weather</span>
+</footer>
+</section>
+<section class="loc" id="loc-flora" data-loc="flora" aria-label="Flora">
+<!-- decorative side lettering behind everything -->
+<div class="ghost ghost--left" aria-hidden="true">Small Scale</div>
+<div class="ghost ghost--right" aria-hidden="true">Small Scale</div>
+
+<!-- ══════════ 00 · HERO ══════════ -->
+<header class="hero">
+    <h1 class="big">Flora</h1>
+
+    <div class="banner" aria-hidden="true">
+        <div class="banner-track">
+            <span>Warning : slow down ✿</span><span>Warning : slow down ✿</span>
+            <span>Warning : slow down ✿</span><span>Warning : slow down ✿</span>
+            <span>Warning : slow down ✿</span><span>Warning : slow down ✿</span>
+            <span>Warning : slow down ✿</span><span>Warning : slow down ✿</span>
+        </div>
+    </div>
+
+    <p class="hero-hint">scroll closer ↓</p>
+</header>
+
+<!-- ══════════ 01 · ALBUM ══════════ -->
+<section class="album" id="album">
+    <div class="album-head">
+        <p class="kicker">01 -- the album</p>
+        <h2 class="album-title">Four frames<br>from a world measured in millimetres.</h2>
+    </div>
+
+    <div class="cards">
+        <figure class="card" style="--rot: -1.4deg">
+            <img src="imgs/4.jpg" alt="A single pink flower among soft green leaves">
+            <figcaption>fig. 01 -- one flower, an entire season's work</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.1deg">
+            <img src="imgs/8.jpg" alt="Dried seed heads against a pale background">
+            <figcaption>fig. 02 -- finished, and still holding its shape</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: -0.7deg">
+            <img src="imgs/28.jpg" alt="Orange flower close up with a visiting insect">
+            <figcaption>fig. 03 -- colour is a negotiation with insects</figcaption>
+        </figure>
+
+        <figure class="card" style="--rot: 1.6deg">
+            <img src="imgs/41.jpg" alt="Tiny pale flowers in deep shadow">
+            <figcaption>fig. 04 -- small things keep their own scale</figcaption>
+        </figure>
+    </div>
+</section>
+
+<!-- ══════════ 02 · THE PLACE ══════════ -->
+<section class="chapter">
+    <p class="kicker">02 -- the place</p>
+    <h2 class="chapter-title">Everything small<br>is a solution.</h2>
+    <p class="chapter-body">A flower is not decoration; it is <strong>an advertisement with a budget</strong>. Petals, scent, and a landing strip of ultraviolet are all aimed at one customer, and the customer is usually an insect with no interest in beauty.</p>
+    <p class="chapter-body">Leaves are panels angled for a star ninety-three million miles away, re-tuned daily. Nothing in this frame is standing still -- it is all just running at a speed that looks like stillness.</p>
+</section>
+
+<!-- ══════════ 03 · PARALLAX ══════════ -->
+<section class="parallax" aria-label="Flora landscape">
+    <p>You are standing in the middle<br>of a very slow conversation.</p>
+</section>
+
+<!-- ══════════ 04 · RIGHT ══════════ -->
+<section class="chapter chapter--right">
+    <p class="kicker">03 -- the green</p>
+    <h2 class="chapter-title">Green is<br>a strategy.</h2>
+    <p class="chapter-body">Chlorophyll absorbs red and blue light and throws green away, which is why the ground looks like that. The colour of a meadow is, quite literally, the part of sunlight that plants could not use.</p>
+    <p class="chapter-body">It is the most visible refusal in nature -- <strong>and the whole landscape is painted with it</strong>.</p>
+</section>
+
+<!-- ══════════ 05 · CENTER ══════════ -->
+<section class="chapter chapter--center">
+    <p class="kicker">04 -- the point</p>
+    <h2 class="chapter-title">It will grow back.<br>Give it a season.</h2>
+    <p class="chapter-body">Most of what looks permanent at this scale is a temporary arrangement of water held in a cell wall. A seed can wait decades for the right week, then spend everything in a fortnight. Patience here is not a virtue; it is a growth habit.</p>
+</section>
+
+<!-- ══════════ 06 · FOOTER ══════════ -->
+<footer class="footer">
+    <span>Flora -- the small scale</span>
+    <span>expedition 06 · 51.4000° N</span>
+    <span>walk around it, not over it</span>
+</footer>
+</section>
+<section class="loc" id="loc-end" data-loc="end" aria-label="The End">
+<div class="end">
+  <div class="end-card">
+    <p class="end-kicker">07 / 07 -- the end of the map</p>
+    <h2 class="end-title">the end</h2>
+    <hr class="end-rule">
+    <p class="end-sub">Six expeditions, one planet. The map runs out here -- the walking doesn't. Everything above still exists whether or not anyone is looking at it, which is the best thing about it.</p>
+    
+    <p class="end-foot">Nature… -- an atlas of the wild</p>
+  </div>
+</div>
+</section>
+
+</main>
+
+<div class="image-container" aria-hidden="true">
+    <img src="imgs/foremain-layer.webp" alt="">
+</div>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
